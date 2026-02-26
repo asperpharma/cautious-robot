@@ -49,14 +49,37 @@ fi
 
 # === Git commit/push ===
 cd "$TARGET_PROJECT_FOLDER" || exit 1
+
+# Check if this is a git repository
+if [ ! -d ".git" ]; then
+  echo "Warning: Target folder is not a git repository. Skipping git operations."
+  echo "Files have been copied successfully."
+  exit 0
+fi
+
+# Build commit message based on what was copied
+COMMIT_MSG="Apply to main site: APPLY_TO_MAIN_SITE.md"
 git add APPLY_TO_MAIN_SITE.md
 if [[ "$COPYENV" =~ ^[Yy] ]]; then
   git add env.main-site.example
+  COMMIT_MSG="Apply to main site: APPLY_TO_MAIN_SITE.md and env.main-site.example"
 fi
 
-git commit -m "Apply to main site: social, Google Merchant Center, all pages checklist"
-git push
+git commit -m "$COMMIT_MSG"
 
-echo "All done! Files copied, committed, and pushed to understand-project."
+# Ask for confirmation before pushing
+read -p "Do you want to push changes to remote repository? (y/N): " DOPUSH
+if [[ "$DOPUSH" =~ ^[Yy] ]]; then
+  if git push; then
+    echo "[✓] Changes pushed successfully"
+  else
+    echo "[!] Push failed. You may need to push manually later."
+    exit 1
+  fi
+else
+  echo "[skipped] Git push. You can push manually later with: git push"
+fi
+
+echo "All done! Files copied and committed to understand-project."
 
 # === End ===
